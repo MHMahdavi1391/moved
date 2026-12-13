@@ -95,14 +95,14 @@ document.documentElement.lang=lang;
 document.documentElement.dir=lang==='fa'?'rtl':'ltr';
 document.querySelectorAll('[data-i18n]').forEach(el=>{const key=el.dataset.i18n;if(d[key])el.textContent=d[key];});
 document.title=d.title+' | Frame Industries';
-select.value=saved?'': 'auto';
+select.value=saved&&supported.includes(saved)?saved:'auto';
 }
 apply(saved&&supported.includes(saved)?saved:browser);
 select.value=saved&&supported.includes(saved)?saved:'auto';
 select.addEventListener('change',()=>{
-saved=select.value==='auto'?'':select.value;
-if(saved)localStorage.setItem('frame-language',saved);else localStorage.removeItem('frame-language');
-apply(saved||browser);select.value=saved||'auto';
+saved=select.value==='auto'?'auto':select.value;
+localStorage.setItem('frame-language',saved);
+apply(saved&&supported.includes(saved)?saved:browser);select.value=saved;
 });
 })();
 </script>
