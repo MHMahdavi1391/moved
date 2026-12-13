@@ -30,8 +30,10 @@
     @media(max-width:480px){body{padding:16px 12px}.card{border-radius:22px}.art{width:270px}.reason{line-height:1.8}}
     @media(prefers-reduced-motion:reduce){*{transition:none!important}}
   </style>
+<style>.language-control{position:fixed;top:18px;right:18px;z-index:10}.language-control select{font:inherit;font-size:12px;color:#f5f5ff;background:rgba(25,27,41,.9);border:1px solid var(--line);border-radius:999px;padding:9px 13px;backdrop-filter:blur(16px)}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}</style>
 </head>
 <body>
+  <label class="language-control"><span class="sr-only">Language</span><select id="languageSelect" aria-label="Select language"><option value="auto">Auto</option><option value="fa">فارسی</option><option value="en">English</option><option value="fr">Français</option><option value="ru">Русский</option></select></label>
   <main class="wrap">
     <div class="brand" aria-label="Frame Industries">
       <svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><defs><linearGradient id="brand" x1="20" y1="0" x2="20" y2="40" gradientUnits="userSpaceOnUse"><stop stop-color="#652DA6"/><stop offset=".2" stop-color="#5D53B1"/><stop offset=".4" stop-color="#5775B8"/><stop offset=".6" stop-color="#5099C5"/><stop offset=".8" stop-color="#47B8CB"/><stop offset="1" stop-color="#43D2D4"/></linearGradient></defs><path d="M17 5H6v29h11M23 5h11v29H23" stroke="url(#brand)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -62,17 +64,47 @@
         </g>
         <circle cx="72" cy="73" r="4" fill="#43D2D4"/><circle cx="55" cy="93" r="2" fill="#8a6ac5" opacity=".8"/>
       </svg>
-      <p class="eyebrow">اطلاعیه رسمی</p>
-      <h1>وب‌سایت ما منتقل شده است</h1>
+      <p class="eyebrow" data-i18n="eyebrow">اطلاعیه رسمی</p>
+      <h1 data-i18n="title">وب‌سایت ما منتقل شده است</h1>
       <p class="desc">همراهان گرامی، وب‌سایت رسمی <strong dir="ltr">Frame Industries</strong> از نشانی قبلی به آدرس جدید منتقل شده است. از این پس برای مشاهده وب‌سایت و دریافت آخرین اطلاعات، از لینک زیر استفاده کنید.</p>
       <div class="reason">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3 2.8 19h18.4L12 3Z"/><path d="M12 9v4m0 3h.01"/></svg>
-        این انتقال به‌دلیل مشکلات زیرساخت اینترنت در ایران انجام شده است.
+        <span data-i18n="reason">این انتقال به‌دلیل مشکلات زیرساخت اینترنت در ایران انجام شده است.</span>
       </div>
-      <div><a class="cta" href="https://mhmahdavi1391.github.io/frame/" rel="noopener">ورود به وب‌سایت جدید <span aria-hidden="true">←</span></a></div>
+      <div><a class="cta" href="https://mhmahdavi1391.github.io/frame/" rel="noopener"><span data-i18n="cta">ورود به وب‌سایت جدید</span> <span aria-hidden="true">←</span></a></div>
       <p class="url">https://mhmahdavi1391.github.io/frame/</p>
     </section>
     <footer class="footer">FRAME INDUSTRIES · BEYOND THE FRAME</footer>
   </main>
+<script>
+(function(){
+'use strict';
+const dictionaries={
+fa:{eyebrow:'اطلاعیه رسمی',title:'وب‌سایت ما منتقل شده است',desc:'همراهان گرامی، وب‌سایت رسمی Frame Industries از نشانی قبلی به آدرس جدید منتقل شده است. از این پس برای مشاهده وب‌سایت و دریافت آخرین اطلاعات، از لینک زیر استفاده کنید.',reason:'این انتقال به‌دلیل مشکلات زیرساخت اینترنت در ایران انجام شده است.',cta:'ورود به وب‌سایت جدید'},
+en:{eyebrow:'OFFICIAL NOTICE',title:'Our website has moved',desc:'The official Frame Industries website has moved to a new address. Please use the link below to visit the website and access the latest information.',reason:'The move was made due to internet infrastructure challenges in Iran.',cta:'Visit the new website'},
+fr:{eyebrow:'AVIS OFFICIEL',title:'Notre site a déménagé',desc:'Le site officiel de Frame Industries a changé d’adresse. Utilisez le lien ci-dessous pour visiter le site et consulter les dernières informations.',reason:'Ce changement est dû aux difficultés liées à l’infrastructure Internet en Iran.',cta:'Visiter le nouveau site'},
+ru:{eyebrow:'ОФИЦИАЛЬНОЕ УВЕДОМЛЕНИЕ',title:'Наш сайт переехал',desc:'Официальный сайт Frame Industries теперь доступен по новому адресу. Перейдите по ссылке ниже, чтобы посетить сайт и узнать последние новости.',reason:'Переезд связан с проблемами интернет-инфраструктуры в Иране.',cta:'Перейти на новый сайт'}
+};
+const supported=Object.keys(dictionaries);
+const browser=(navigator.languages||[navigator.language||'en']).map(v=>String(v).toLowerCase().split('-')[0]).find(v=>supported.includes(v))||'en';
+const select=document.getElementById('languageSelect');
+let saved=localStorage.getItem('frame-language');
+function apply(lang){
+const d=dictionaries[lang]||dictionaries.en;
+document.documentElement.lang=lang;
+document.documentElement.dir=lang==='fa'?'rtl':'ltr';
+document.querySelectorAll('[data-i18n]').forEach(el=>{const key=el.dataset.i18n;if(d[key])el.textContent=d[key];});
+document.title=d.title+' | Frame Industries';
+select.value=saved?'': 'auto';
+}
+apply(saved&&supported.includes(saved)?saved:browser);
+select.value=saved&&supported.includes(saved)?saved:'auto';
+select.addEventListener('change',()=>{
+saved=select.value==='auto'?'':select.value;
+if(saved)localStorage.setItem('frame-language',saved);else localStorage.removeItem('frame-language');
+apply(saved||browser);select.value=saved||'auto';
+});
+})();
+</script>
 </body>
 </html>
